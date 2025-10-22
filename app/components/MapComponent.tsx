@@ -19,17 +19,13 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
     if (typeof window === 'undefined') return;
 
     import('leaflet').then((L) => {
-      // Tipado correcto sin usar "any"
       const iconPrototype = L.Icon.Default.prototype as unknown as {
         _getIconUrl?: () => string;
       };
 
-      // Eliminamos el método interno si existe
       if (iconPrototype._getIconUrl) {
         delete iconPrototype._getIconUrl;
       }
-
-      // Configuramos las imágenes de los íconos de Leaflet
       L.Icon.Default.mergeOptions({
         iconRetinaUrl:
           'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
@@ -52,7 +48,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
           maxZoom: 19,
         }).addTo(map);
 
-        // Evento de clic en el mapa
         map.on('click', (e: L.LeafletMouseEvent) => {
           onMapClick(e.latlng);
         });
@@ -61,7 +56,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
       }
     });
 
-    // Cleanup al desmontar
     return () => {
       if (mapRef.current) {
         mapRef.current.remove();
@@ -74,7 +68,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
     if (!mapRef.current || typeof window === 'undefined') return;
 
     import('leaflet').then((L) => {
-      // Limpieza de marcadores previos
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
 
@@ -87,7 +80,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
           const isStart = index === 0;
           const isEnd = index === routePoints.length - 1;
 
-          // Íconos personalizados según posición
           const icon = L.divIcon({
             className: 'custom-marker',
             html: `<div style="background-color: ${
@@ -105,7 +97,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
           markersRef.current.push(marker);
         });
 
-        // Dibuja la ruta
         if (routePoints.length >= 2) {
           routeLayerRef.current = L.polyline(routePoints as LatLngExpression[], {
             color: '#f59e0b',
@@ -113,8 +104,6 @@ const MapComponent: React.FC<MapComponentProps> = ({ onMapClick, routePoints }) 
             opacity: 0.8,
             smoothFactor: 1,
           }).addTo(mapRef.current!);
-
-          // Centra el mapa en la ruta
           mapRef.current!.fitBounds(routeLayerRef.current.getBounds(), { padding: [50, 50] });
         }
       }
